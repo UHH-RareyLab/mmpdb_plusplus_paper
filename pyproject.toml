@@ -1,0 +1,35 @@
+[project]
+name = "mmpdb-iterative-experiments"
+version = "1.0.0"
+description = "Benchmark and correctness experiments for mmpdb++"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "ipykernel>=7.1.0",
+    "joblib>=1.5.3",
+    "pandas>=2.3.3",
+    "pip>=25.3",
+    "rdkit>=2025.9.3,<2026",  # pin: RDKit 2026.03.x regressed MolFragmentToSmiles (Canon.cpp), breaks `mmpdb index`
+    "scikit-learn>=1.8.0",
+    "seaborn>=0.13.2",
+    "snakemake>=9.24.0",
+    "tqdm>=4.67.1",
+    "uv>=0.9.16",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv.workspace]
+members = [
+    ".",
+]
+
+[tool.uv.sources]
+mmpdb-iterative-experiments = { workspace = true, editable = true }
+
+[dependency-groups]
+dev = [
+    "mmpdb-iterative-experiments",
+]

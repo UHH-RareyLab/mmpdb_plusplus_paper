@@ -1,0 +1,27 @@
+# Dataset presentation configuration
+# - renaming: maps internal dataset keys (from workflow/results) to display labels
+# - colouring: defines palette assignment for display labels
+
+renaming:
+  dataset_label_mapping:
+    asap: "ASAP"
+    hergCentral: "HERG-C"
+    fang: "HLM"
+    karim: "HERG-K"
+    tosstorff: "TOST"
+    wenlock: "LIPO"
+    zhu: "LD50"
+
+colouring:
+  # Labels are listed in alphabetical order so that each dataset receives a
+  # consistent colour across all analysis plots.
+  # The Nth label in the list receives the Nth colour from the chosen palette.
+  palette: "tab10"
+  datasets:
+    - ASAP
+    - HERG-C
+    - HERG-K
+    - HLM
+    - LD50
+    - LIPO
+    - TOST

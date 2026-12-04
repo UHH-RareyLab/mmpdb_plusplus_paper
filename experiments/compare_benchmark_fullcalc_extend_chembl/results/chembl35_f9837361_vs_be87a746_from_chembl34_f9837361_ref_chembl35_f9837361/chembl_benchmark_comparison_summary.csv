@@ -1,0 +1,3 @@
+metric,full_calculation,extension,ratio,ratio_definition
+wallclock_h,17.906355555555557,10.7091,1.6720691333123752,"full_calculation / extension (speed-up factor, >1 favours extension)"
+peak_rss_gb,34.641301995519996,9.565068328959999,0.27611746031361656,"extension / full_calculation (fraction, <1 favours extension)"

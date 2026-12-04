@@ -1,0 +1,41 @@
+MMPDB Database Comparison Results
+==================================================
+
+Comparison performed on: 2026-11-28 00:34:04
+
+Comparing pair counts:
+Database A pair count: 108983350
+Database B pair count: 108982898
+Difference in pair counts: 108982898 - 108983350 = -452
+
+Comparing rule environments:
+Database B has 82930292 rule environments
+Database A has 82930295 rule environments
+Difference in number of rule environments: 82930292 - 82930295 = -3
+
+Comparing rule statistics:
+Database B has 0 rule statistics
+Database A has 0 rule statistics
+Rule statistics are identical across databases.
+
+Comparing compounds:
+Database B has 1790556 compounds
+Database A has 1715932 compounds
+Different number of compounds: db_b=1790556, db_a=1715932
+Difference in number of compounds: 1790556 - 1715932 = 74624
+
+Comparing compounds without pairs:
+Database A has 0 compounds without pairs
+Database B has 74625 compounds without pairs
+Different compounds without pairs:
+  Only in B (no pairs): 74625
+
+Comparing datasets table:
+Differences found in datasets table:
+DataFrame.iloc[:, 2] (column name="title") are different
+
+DataFrame.iloc[:, 2] (column name="title") values are different (100.0 %)
+[index]: [0]
+[left]:  [Merged MMPs from 48 files]
+[right]: [Merged MMPs from 46 files]
+At positional index 0, first diff: 'Merged MMPs from 48 files' != 'Merged MMPs from 46 files'

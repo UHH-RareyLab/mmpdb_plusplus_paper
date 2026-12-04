@@ -1,0 +1,142 @@
+# Presentation configuration for the benchmark comparison figures.
+#
+# Each of `full_calculation` / `extension` defines how the raw
+# `workflow_step` values of its overview_table.csv are grouped into a small
+# set of comparable calculation-stage categories (`step_groups`), and which
+# raw steps are deliberately dropped before aggregation (`excluded_steps`).
+#
+# Any workflow_step present in an overview table but missing from both
+# step_groups and excluded_steps makes the analysis script fail loudly
+# (see analyze_and_plot_benchmark_comparison.py) rather than being silently
+# dropped.
+
+full_calculation:
+  label: "Full recalculation"
+
+  # workflow_step values are stripped of their trailing `_<split-index>`
+  # (e.g. frag_calc_0000 -> frag_calc) before being looked up here.
+  step_groups:
+    smi_split: "Distribution"
+    frag_calc: "Fragmentation"
+    # Only the derivation of the constants filter is charged here; the filter
+    # itself is applied while the fragments are partitioned for distribution
+    # (frag_partition), so the affected pairs are never generated. Extension
+    # mode has to apply the filter explicitly to an existing index, which is
+    # why the same group is far more expensive there.
+    frag_constants: "Generic constant part filter"
+    frag_partition: "Distribution"
+    frag_partition_dryrun: "Distribution"
+    index_radius: "Indexing"
+    # Merging the per-radius index partitions is only necessary because the
+    # indexing work was split across partitions in the first place, so it is
+    # attributed to "Distribution". Extension mode indexes into the existing
+    # database directly and has no equivalent step.
+    merge_radius: "Distribution"
+
+  # index_allradii/merge_allradii build an alternate all-radii-combined
+  # mmpdb (see workflow/rules/indexing.smk::benchmark_index_allradii and
+  # workflow/rules/merging.smk::benchmark_merge_allradii in calculate_chembl)
+  # that is not part of the per-radius results this comparison uses, and the
+  # extension workflow has no equivalent step, so both are excluded rather
+  # than mapped.
+  excluded_steps:
+    - index_allradii
+    - merge_allradii
+
+extension:
+  label: "Extension mode"
+
+  step_groups:
+    create_filter_tsv: "Filter removed molecules"
+    filter_fragdb_by_smiles: "Filter removed molecules"
+    create_combined_constants: "Generic constant part filter"
+    extend_radius-0: "Indexing"
+    extend_radius-1: "Indexing"
+    extend_radius-2: "Indexing"
+    extend_radius-3: "Indexing"
+    merge_base_fragdbs: "Fragmentation"
+    fragment_new_compounds: "Fragmentation"
+    limit_small_fragdb: "Generic constant part filter"
+    limit_filtered_merged_fragdb: "Generic constant part filter"
+    filter_index_by_smiles_radius-0: "Filter removed molecules"
+    filter_index_by_smiles_radius-1: "Filter removed molecules"
+    filter_index_by_smiles_radius-2: "Filter removed molecules"
+    filter_index_by_smiles_radius-3: "Filter removed molecules"
+    filter_index_by_constants_radius-0: "Generic constant part filter"
+    filter_index_by_constants_radius-1: "Generic constant part filter"
+    filter_index_by_constants_radius-2: "Generic constant part filter"
+    filter_index_by_constants_radius-3: "Generic constant part filter"
+
+  # Pure I/O staging to get base ChEMBL34 results onto local disk; not part
+  # of the extension algorithm itself, so excluded rather than mapped.
+  excluded_steps:
+    - copy_fragdb_dir
+    - copy_radius-0_base_mmpdb
+    - copy_radius-1_base_mmpdb
+    - copy_radius-2_base_mmpdb
+    - copy_radius-3_base_mmpdb
+
+# Colour mapping for calc_step categories, shared across both figures so a
+# given calc_step always gets the same colour (mirrors
+# runtime_vardataset/config/dataset_renaming_and_colouring.yaml's colouring
+# section). calc_steps here must cover every value produced by both
+# benchmarks' step_groups above.
+colouring:
+  palette: "tab10"
+  calc_steps:
+    - "Generic constant part filter"
+    - "Distribution"
+    - "Filter removed molecules"
+    - "Fragmentation"
+    - "Indexing"
+
+# Visual style: one explicit section per figure, no inheritance between them.
+# Loaded and validated by src/mmpdb_iterative_experiments/utils/plot_style.py
+# (load_plot_style) against the dataclass named in each section's comment.
+plots:
+
+  # -> chembl_runtime_compare_wallclock.png (main.tex: 0.48\textwidth subfigure)
+  # dataclass: VerticalBarComparePlotStyle
+  chembl_runtime_compare_wallclock:
+    save:
+      figsize: [3.33, 2.5]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6.0
+    legend:
+      loc: "lower center"
+      bbox_to_anchor: [0.5, 0.01]
+      max_rows: 2              # columns = ceil(n_steps / max_rows)
+      frameon: false
+      bottom_margin: 0.2       # figure-height fraction reserved for the legend band
+    bar:
+      width: 0.4
+      edgecolor: white
+      linewidth: 0.5
+    x_label: "Runtime (h)"
+    y_label: "Runtime (h)"
+
+  # -> chembl_runtime_compare_max_rss.png (main.tex: 0.48\textwidth subfigure)
+  # dataclass: GroupedMemoryPlotStyle
+  chembl_runtime_compare_max_rss:
+    save:
+      figsize: [3.33, 2.5]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    legend:
+      loc: "lower center"
+      bbox_to_anchor: [0.5, 0.01]
+      max_rows: 2              # columns = ceil(n_steps / max_rows)
+      frameon: false
+      bottom_margin: 0.2       # figure-height fraction reserved for the legend band
+    x_label: ""
+    y_label: "Peak memory usage (GB)"

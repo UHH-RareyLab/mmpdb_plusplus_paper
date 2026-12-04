@@ -1,0 +1,153 @@
+"""
+Snakemake workflow for MMPDB runtime experiments
+This workflow runs three types of experiments to measure runtime and memory usage
+of mmpdb extension operations under different conditions.
+"""
+
+import helpers
+import pathlib
+import sys
+
+from mmpdb_iterative_experiments.utils.snakefile_helpers import parse_mmpdb_commits
+
+# Set working directory for outputs
+workdir: config["working_dir"]
+
+# Derive results_folder from results_base + mmpdb commits + mmp_parameters.
+# The env pins two mmpdb_iterative commits (a baseline `mmpdb` and a `mmpdb_plusplus`
+# extension); both are included in the folder tag so results are unambiguous.
+_env_yaml = workflow.source_path(config["conda_env"])
+_commits = parse_mmpdb_commits(_env_yaml, expected_num_commits=2)
+_commit_tag = "_".join(_commits)
+config["results_folder"] = str(
+    pathlib.Path(config["results_base"]) / f"{_commit_tag}_{config['mmp_parameters']}"
+)
+print(f"results_folder: {config['results_folder']}  (mmpdb@{_commit_tag}, mmp={config['mmp_parameters']})", file=sys.stderr)
+
+config.update({
+    "conda_env": _env_yaml
+})
+
+module experiments_module:
+    snakefile: "rules/experiments.smk"
+    config: config
+
+module preprocessing_module:
+    snakefile: "rules/preprocessing.smk"
+    config: config
+
+# Import sampling module from complexity analysis workflow (DRY principle)
+module sampling_module:
+    snakefile: "../../dataset_complexity_analysis/workflow/rules/sampling.smk"
+    config: config
+
+module utility_module:
+    snakefile: "rules/utility.smk"
+    config: config
+
+module analysis_module:
+    snakefile: "rules/analysis.smk"
+    config: config
+
+# Collect all outputs based on enabled experiments
+ALL_OUTPUTS = []
+
+# Experiment 1: Fixed count
+if config.get("experiment_fixed_count", {}).get("enabled", False):
+    exp_config = config["experiment_fixed_count"]
+    for dataset_info in exp_config["datasets"]:
+        dataset = dataset_info["dataset"]
+        for mol_count in exp_config["mol_counts"]:
+            for fast_extend in dataset_info["fast_extend"]:
+                for with_properties in dataset_info["with_properties"]:
+                    ALL_OUTPUTS.append(
+                        helpers.get_fixed_count_output(dataset, mol_count, fast_extend, with_properties, config)
+                    )
+
+# Experiment 2: Varying dataset size
+ANALYSIS_OUTPUTS = []
+if config.get("experiment_varying_dataset_size", {}).get("enabled", False):
+    exp_config = config["experiment_varying_dataset_size"]
+    # Collect unique (fast_extend, with_properties) combinations across all datasets
+    vds_combinations = set()
+    for di in exp_config["datasets"]:
+        for fe in di["fast_extend"]:
+            for wp in di["with_properties"]:
+                vds_combinations.add((fe, wp))
+    for fe, wp in sorted(vds_combinations):
+        fe_str = "withfastextend" if fe else "nofastextend"
+        wp_str = "withproperties" if wp else "noproperties"
+        ANALYSIS_OUTPUTS.extend([
+            f"analysis/varying_dataset_size_{fe_str}_{wp_str}_ratio.csv",
+            f"analysis/varying_dataset_size_{fe_str}_{wp_str}_raw.csv",
+        ])
+
+# Experiment 3a: Ratio/percent (absolute count to percent dataset)
+if config.get("experiment_absolute_to_percent", {}).get("enabled", False):
+    exp_config = config["experiment_absolute_to_percent"]
+    # Collect unique (fast_extend, with_properties) combinations across all datasets
+    atp_combinations = set()
+    for di in exp_config["datasets"]:
+        for fe in di["fast_extend"]:
+            for wp in di["with_properties"]:
+                atp_combinations.add((fe, wp))
+    for fe, wp in sorted(atp_combinations):
+        fe_str = "withfastextend" if fe else "nofastextend"
+        wp_str = "withproperties" if wp else "noproperties"
+        ANALYSIS_OUTPUTS.extend([
+            f"analysis/absolute_to_percent_{fe_str}_{wp_str}_ratio.csv",
+            f"analysis/absolute_to_percent_{fe_str}_{wp_str}_raw.csv",
+            f"analysis/absolute_to_percent_{fe_str}_{wp_str}_runtime_plot.png",
+            f"analysis/absolute_to_percent_{fe_str}_{wp_str}_memory_plot.png",
+        ])
+
+# Experiment 3b: Ratio/percent to percent (percentage to percent dataset) - Analysis
+if config.get("experiment_ratio_percent_to_percent", {}).get("enabled", False):
+    exp_config = config["experiment_ratio_percent_to_percent"]
+    # Collect unique (fast_extend, with_properties) combinations across all datasets
+    rpp_combinations = set()
+    for di in exp_config["datasets"]:
+        for fe in di["fast_extend"]:
+            for wp in di["with_properties"]:
+                rpp_combinations.add((fe, wp))
+    for fe, wp in sorted(rpp_combinations):
+        fe_str = "withfastextend" if fe else "nofastextend"
+        wp_str = "withproperties" if wp else "noproperties"
+        ANALYSIS_OUTPUTS.extend([
+            f"analysis/ratio_percent_to_percent_{fe_str}_{wp_str}_ratio.csv",
+            f"analysis/ratio_percent_to_percent_{fe_str}_{wp_str}_raw.csv",
+            f"analysis/ratio_percent_to_percent_{fe_str}_{wp_str}_runtime_plot.png",
+            f"analysis/ratio_percent_to_percent_{fe_str}_{wp_str}_memory_plot.png",
+        ])
+
+# Fast-extend comparison figures (main.tex SI: "Influence of the fast-extend
+# option"). These cross both experiments, so they are only requested when both the
+# varying-dataset-size and ratio-percent-to-percent experiments are enabled and thus
+# provide the required with-/without-fast-extend raw CSVs.
+if (
+    config.get("experiment_varying_dataset_size", {}).get("enabled", False)
+    and config.get("experiment_ratio_percent_to_percent", {}).get("enabled", False)
+):
+    ANALYSIS_OUTPUTS.extend([
+        "analysis/ratio_percent_to_percent_noproperties_fastextendcompare.png",
+        "analysis/ratio_percent_to_percent_withproperties_fastextendcompare.png",
+        "analysis/varying_dataset_size_fastextendcompare.png",
+    ])
+
+# Experiment 3b: Ratio/percent t
+# Default rule requesting all outputs
+# Preprocessing happens automatically when experiments require preprocessed datasets
+rule all:
+    input:
+        experiment_outputs=ALL_OUTPUTS,
+        analysis_outputs=ANALYSIS_OUTPUTS,
+        copied_results=pathlib.Path(config["results_folder"]) / ".copy_complete"
+
+# Connect ANALYSIS_OUTPUTS as input to the copy rule
+use rule copy_results_to_results_dir from utility_module with:
+    input:
+        analysis_outputs=ANALYSIS_OUTPUTS
+use rule * from experiments_module
+use rule * from preprocessing_module
+use rule * from sampling_module
+use rule * from analysis_module

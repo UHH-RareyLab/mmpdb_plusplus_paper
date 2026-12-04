@@ -1,0 +1,197 @@
+# Configuration for runtime experiments
+# This file configures which experiments to run via the Snakefile
+
+# General settings
+conda_env: "envs/environment.yaml"
+tmp_folder: "<WORK_ROOT>/"
+working_dir: "<WORK_ROOT>/runtime_vardataset"
+results_base: "<REPO_ROOT>/experiments/runtime_vardataset/results"
+repeats: 5
+output_format: "mmpdb"
+
+# Named MMP parameter set applied to `mmpdb fragment` and `mmpdb index`.
+# The sets and the mmpdb options each one adds are defined in config/mmpdb_options.yaml.
+mmp_parameters: "mmpdb-default"
+
+# Binaries the benchmark calls. `mmpdb_binary` handles the non-extend steps
+# (fragment, index full, index large); `mmpdb_extend_binary` handles the extension
+# step (index small --extend). Both are provided by the conda env (see envs/).
+mmpdb_binary: "mmpdb"
+mmpdb_extend_binary: "mmpdb_plusplus"
+
+# Analysis settings
+include_fragmentation: true  # Set to true to consider fragmenation as necessary runtime step in analysis plots
+# complexity_results_path: "<REPO_ROOT>/experiments/dataset_complexity_analysis/results"  # Path to dataset complexity analysis results
+
+# Dataset preprocessing settings
+raw_datasets_folder: "<REPO_ROOT>/data/raw/datasets_for_paper_runtime_evals"
+drop_missing_properties: true  # When true, rows with a missing value in the properties column are dropped during preprocessing
+
+# Dataset definitions
+# sep: separator used in the raw file (default: ",")
+#      use "," for comma, "\t" for tab, ";" for semicolon, etc.
+# properties_col: (optional) column name whose values are written as a third
+#                 output column labelled "Property"
+datasets:
+  asap:
+    filename: "ASAP_AntiviralPotency_pIC50.csv"
+    smiles_col: "CXSMILES"
+    id_col: "Molecule Name"
+    properties_col: "pIC50 (MERS-CoV Mpro)"
+    sep: ","
+
+  hergCentral:
+    filename: "Du_hERGCentral_binInhib.csv"
+    smiles_col: "Drug"
+    id_col: "Drug_ID"
+    sep: ","
+    sample_size: 50000  # Random sample size for large dataset
+
+  fang:
+    filename: "Fang_Biogen_HLM_MDR1MDCK_Solu_RLM_hPPB_rPPB.csv"
+    smiles_col: "SMILES"
+    id_col: "Internal ID"
+    properties_col: "LOG HLM_CLint (mL/min/kg)"
+    sep: ","
+
+  karim:
+    filename: "Karim_hERG_binInhib.csv"
+    smiles_col: "Drug"
+    id_col: "Drug_ID"
+    sep: ","
+
+  tosstorff:
+    filename: "Tosstorff_Roche_pIC50_PDE10A.csv"
+    smiles_col: "SMILES"
+    id_col: "compound_id"
+    properties_col: "pic50"
+    sep: ","
+
+  wenlock:
+    filename: "Wenlock_AstraZeneca_logD.csv"
+    smiles_col: "smiles"
+    id_col: "CMPD_CHEMBLID"
+    properties_col: "exp"
+    sep: ","
+
+  zhu:
+    filename: "Zhu_Tox21_LD50.csv"
+    smiles_col: "Drug"
+    id_col: "Drug_ID"
+    properties_col: "Y"
+    sep: ","
+
+# Experiment 1: Fixed molecule count to varying dataset sizes
+# Tests integration of fixed number of molecules into various datasets
+# Use dataset keys from the datasets: section above (e.g., "fang", "tosstorff")
+experiment_fixed_count:
+  enabled: false
+  datasets:
+    - dataset: "asap"
+      fast_extend: [false, true]
+      with_properties: [true]
+    - dataset: "hergCentral"
+      fast_extend: [false, true]
+      with_properties: [false]
+    - dataset: "fang"
+      fast_extend: [false, true]
+      with_properties: [true]
+    - dataset: "karim"
+      fast_extend: [false]
+      with_properties: [false]
+    - dataset: "tosstorff"
+      fast_extend: [false, true]
+      with_properties: [true]
+    - dataset: "wenlock"
+      fast_extend: [false, true]
+      with_properties: [true]
+    - dataset: "zhu"
+      fast_extend: [false, true]
+      with_properties: [true]
+  mol_counts: [1]
+
+# Experiment 2: Fixed number of molecules into varying dataset size
+# Tests integration of 1 molecule into datasets of increasing sizes
+# Using logarithmic scaling (powers of 2) for dataset sizes
+experiment_varying_dataset_size:
+  enabled: true
+  datasets:
+    - dataset: "hergCentral"
+      dataset_sizes: [128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768]
+      fast_extend: [false, true]
+      with_properties: [false]
+    - dataset: "karim"
+      dataset_sizes: [128, 256, 512, 1024, 2048, 4096, 8192]
+      fast_extend: [false, true]
+      with_properties: [false]
+    - dataset: "zhu"
+      dataset_sizes: [128, 256, 512, 1024, 2048, 4096]
+      fast_extend: [false, true]
+      with_properties: [false]
+  mol_count_to_integrate: [1]
+
+# Experiment 3a: Ratio/percent experiments - absolute count to percent dataset
+# Tests integration of growing absolute number of molecules into a fixed percentage of the dataset
+# Mol counts use logarithmic scaling (powers of 2) tailored to each dataset size
+experiment_absolute_to_percent:
+  enabled: true
+  datasets:
+    - dataset: "asap"
+      mol_counts: [1, 4, 16, 64]
+      fast_extend: [false, true]
+      with_properties: [false, true]
+    - dataset: "hergCentral"
+      mol_counts: [1, 4, 16, 64]
+      fast_extend: [false, true]
+      with_properties: [false]
+    - dataset: "fang"
+      mol_counts: [1, 4, 16, 64]
+      fast_extend: [false, true]
+      with_properties: [false, true]
+    - dataset: "karim"
+      mol_counts: [1, 4, 16, 64]
+      fast_extend: [false, true]
+      with_properties: [false]
+    - dataset: "tosstorff"
+      mol_counts: [1, 4, 16, 64]
+      fast_extend: [false, true]
+      with_properties: [false, true]
+    - dataset: "wenlock"
+      mol_counts: [1, 4, 16, 64]
+      fast_extend: [false, true]
+      with_properties: [false, true]
+    - dataset: "zhu"
+      mol_counts: [1, 4, 16, 64]
+      fast_extend: [false, true]
+      with_properties: [false, true]
+  dataset_percent: 50
+
+# Experiment 3b: Ratio/percent to percent experiments
+# Tests integration of growing percentage of molecules into a fixed percentage of the dataset
+# Use dataset keys from the datasets: section above (e.g., "fang", "tosstorff")
+experiment_ratio_percent_to_percent:
+  enabled: true
+  datasets:
+    - dataset: "asap"
+      fast_extend: [false, true]
+      with_properties: [false, true]
+    - dataset: "hergCentral"
+      fast_extend: [false, true]
+      with_properties: [false]
+    - dataset: "fang"
+      fast_extend: [false, true]
+      with_properties: [false, true]
+    - dataset: "karim"
+      fast_extend: [false, true]
+      with_properties: [false]
+    - dataset: "tosstorff"
+      fast_extend: [false, true]
+      with_properties: [false, true]
+    - dataset: "wenlock"
+      fast_extend: [false, true]
+      with_properties: [false, true]
+    - dataset: "zhu"
+      fast_extend: [false, true]
+      with_properties: [false, true]
+  mol_ratios: [1, 4, 16, 64, 100]
+  dataset_percent: 50

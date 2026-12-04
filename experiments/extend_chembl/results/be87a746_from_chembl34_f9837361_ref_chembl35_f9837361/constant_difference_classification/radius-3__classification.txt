@@ -1,0 +1,40 @@
+Constant-Cap Threshold Difference Classification
+============================================================
+Generated: 2026-11-28 04:13:24
+
+Classifies every differing per-constant pair count between an extended index and the corresponding full/reference build by whether it is explained by the chembl34-vs-chembl35 constant frequency cap (--max-count) difference.
+
+Radius 3
+------------------------------------------------------------
+  Extended db: <REPO_ROOT>/experiments/extend_chembl/results/be87a746_from_chembl34_f9837361_ref_chembl35_f9837361/radius-3.mmpdb
+  Full db:     <REPO_ROOT>/experiments/calculate_chembl/results/chembl35_f9837361/radius-3.mmpdb
+  Total pairs: extended=108,982,898  full=108,983,350  net diff=-452
+
+  Forward leak (explained: allowed in chembl34, excluded in chembl35): 0 constants, +0 pairs
+  Reverse missing (explained: excluded in chembl34, allowed in chembl35): 452 constants, -452 pairs
+  Unexplained: 0 constants, +0 pairs
+
+  Explained: 100.00% of differing pairs
+  Invariant check (sum(delta) == direct total diff): OK
+  num_pairs consistent (sum(num_pairs) == COUNT(pair), both dbs): OK
+
+Rule Environment Differences (count-based)
+------------------------------------------------------------
+  Differing rows: 259  (259 explained, 0 unexplained)
+  Net pair delta over rows: -452  (expected -452 = net pair diff x1)
+  Explained: 100.00% of differing pairs
+  Table invariant (sum(row delta) == net pair diff x1): OK
+
+Rule Differences (count-based)
+------------------------------------------------------------
+  Differing rows: 62  (62 explained, 0 unexplained)
+  Net pair delta over rows: -452  (expected -452 = net pair diff x1)
+  Explained: 100.00% of differing pairs
+  Table invariant (sum(row delta) == net pair diff x1): OK
+
+Rule SMILES Differences (count-based)
+------------------------------------------------------------
+  Differing rows: 63  (63 explained, 0 unexplained)
+  Net pair delta over rows: -904  (expected -904 = net pair diff x2)
+  Explained: 100.00% of differing pairs
+  Table invariant (sum(row delta) == net pair diff x2): OK

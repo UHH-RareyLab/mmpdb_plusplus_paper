@@ -1,0 +1,611 @@
+# Visual style for every figure produced by the runtime_vardataset analysis
+# scripts (analyze_and_plot_{varying_dataset_size,absolute_to_percent,
+# ratio_percent_to_percent}_exp.py and analyze_and_plot_fastextend_comparison.py).
+#
+# Each entry under `plots:` is one figure: it lists EVERY style setting that
+# figure's drawing function uses, with no inheritance between sections, so a
+# figure's full appearance can be read from its section alone and a change
+# here always shows exactly which output file(s) it affects. Loaded and
+# validated by src/mmpdb_iterative_experiments/utils/plot_style.py
+# (load_plot_style) against the dataclass named in each section's comment;
+# a missing or unrecognised key fails the run rather than being ignored.
+#
+# Figure width adapted to JCIM:
+#   - one column figsize width 3.33in
+#   - two column figsize width 6.93in (3.33 / 0.48)
+
+calculation_steps:
+  # Shared by the stacked/grouped per-dataset plots in all three scripts, and
+  # by the absolute-runtime comparison figure (mode display names/colours are
+  # derived from the "index full"/"index small (...)" entries below).
+  display_names:
+    "fragment small": "Fragmentation"
+    "merge fragments": "Merge Fragments"
+    "index full": "Full recalculation"
+    "index small (with iterative method)": "Extension mode"
+  colors:
+    "fragment small": "#3baa2e"
+    "merge fragments": "#1e6b35"
+    "index full": "#1f77b4"
+    "index small (with iterative method)": "#ff7f0e"
+
+plots:
+
+  # ==========================================================================
+  # varying_dataset_size_*_exp.py
+  # ==========================================================================
+
+  # -> analysis/varying_dataset_size_{fastextend}_{properties}_runtime_plot_{N}c.png
+  #    main.tex: 0.48\textwidth subfigure (2 per row)
+  # dataclass: VaryingDatasetRatioPlotStyle
+  varying_dataset_size_runtime_ratio:
+    save:
+      figsize: [3.33, 2.45]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    lineplot:
+      linewidth: 1.0
+      errorbar_linewidth: 1.0
+      marker: "o"
+      markersize: 2.5
+      markeredgewidth: 0.0
+      err_style: bars
+      errorbar: sd
+    reference_line:
+      color: "#666666"
+      linestyle: "--"
+      linewidth: 1.0
+      zorder: 200
+      label: "extension = full"
+    legend:
+      loc: "upper center"
+      ncols: 4
+      frameon: false
+      row_height: 0.05
+      buffer: 0.02
+      max_rows: 3
+    y_lower_limit: 0.5
+    x_upper_margin_factor: 1.025
+    x_tick_format: "{:.0f}"
+    y_tick_format: "{:.1f}"
+    x_label: "Base-set size"
+    y_label: "Speed-up"
+
+  # -> analysis/varying_dataset_size_{fastextend}_{properties}_memory_plot_{N}c.png
+  #    main.tex: 0.48\textwidth subfigure (2 per row)
+  # dataclass: VaryingDatasetRatioPlotStyle
+  varying_dataset_size_memory_ratio:
+    save:
+      figsize: [3.33, 2.45]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    lineplot:
+      linewidth: 1.0
+      errorbar_linewidth: 1.0
+      marker: "o"
+      markersize: 2.5
+      markeredgewidth: 0.0
+      err_style: bars
+      errorbar: sd
+    reference_line:
+      color: "#666666"
+      linestyle: "--"
+      linewidth: 1.0
+      zorder: 200
+      label: "extension = full"
+    legend:
+      loc: "upper center"
+      ncols: 4
+      frameon: false
+      row_height: 0.05
+      buffer: 0.02
+      max_rows: 3
+    y_lower_limit: 0.9
+    x_upper_margin_factor: 1.025
+    x_tick_format: "{:.0f}"
+    y_tick_format: "{:.1f}"
+    x_label: "Base-set size"
+    y_label: "Peak memory\nusage ratio"
+
+  # -> analysis/varying_dataset_size_{fastextend}_{properties}_runtime_plot_{DATASET}_{N}c.png
+  #    main.tex: SI, not currently placed (side output)
+  # dataclass: StackedBarPlotStyle
+  varying_dataset_size_runtime_stacked:
+    save:
+      figsize: [3.33, 2.13]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    group_offset: 0.35
+    bar_width_fraction: 0.8
+    errorbar:
+      ecolor: "#444444"
+      zorder: 100
+    top_margin: 0.35
+    legend:
+      loc: "upper left"
+      nrows: 2
+    x_label: "Base-set size"
+    y_label: "Runtime (s)"
+
+  # -> analysis/varying_dataset_size_{fastextend}_{properties}_memory_plot_{DATASET}_{N}c.png
+  #    main.tex: SI, not currently placed (side output)
+  # dataclass: GroupedBarPlotStyle
+  varying_dataset_size_memory_grouped:
+    save:
+      figsize: [3.33, 2.13]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    barplot:
+      gap: 0.1
+      linewidth: 0.0
+      errorbar: sd
+      err_kws:
+        zorder: 100
+    legend:
+      loc: "upper left"
+    x_label: "Base-set size"
+    y_label: "Peak memory usage (GB)"
+
+  # ==========================================================================
+  # absolute_to_percent_exp.py
+  # ==========================================================================
+
+  # -> analysis/absolute_to_percent_{fastextend}_{properties}_runtime_plot.png
+  #    main.tex: full-width figure
+  # dataclass: AbsoluteToPercentRatioPlotStyle
+  absolute_to_percent_runtime_ratio:
+    save:
+      figsize: [3.33, 2.45]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    lineplot:
+      linewidth: 1.0
+      errorbar_linewidth: 1.0
+      marker: "o"
+      markersize: 2.5
+      markeredgewidth: 0.0
+      err_style: bars
+      errorbar: sd
+    reference_line:
+      color: "#666666"
+      linestyle: "--"
+      linewidth: 1.0
+      zorder: 200
+      label: "extension = full"
+    legend:
+      loc: "upper center"
+      ncols: 3
+      frameon: false
+      row_height: 0.05
+      buffer: 0.02
+      max_rows: 3
+    y_lower_limit: 0.5
+    x_margin_fraction: 0.05
+    max_x_limit: 256
+    x_tick_format: "{:.0f}"
+    y_tick_format: "{:.1f}"
+    x_label: "Number of molecules added"
+    y_label: "Speed-up"
+
+  # -> analysis/absolute_to_percent_{fastextend}_{properties}_memory_plot.png
+  #    main.tex: full-width figure
+  # dataclass: AbsoluteToPercentRatioPlotStyle
+  absolute_to_percent_memory_ratio:
+    save:
+      figsize: [3.33, 2.45]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    lineplot:
+      linewidth: 1.0
+      errorbar_linewidth: 1.0
+      marker: "o"
+      markersize: 2.5
+      markeredgewidth: 0.0
+      err_style: bars
+      errorbar: sd
+    reference_line:
+      color: "#666666"
+      linestyle: "--"
+      linewidth: 1.0
+      zorder: 200
+      label: "extension = full"
+    legend:
+      loc: "upper center"
+      ncols: 3
+      frameon: false
+      row_height: 0.05
+      buffer: 0.02
+      max_rows: 3
+    y_lower_limit: 0.5
+    x_margin_fraction: 0.05
+    max_x_limit: 256
+    x_tick_format: "{:.0f}"
+    y_tick_format: "{:.1f}"
+    x_label: "Number of molecules added"
+    y_label: "Peak memory\nusage ratio"
+
+  # -> analysis/absolute_to_percent_{fastextend}_{properties}_runtime_plot_{DATASET}.png
+  #    main.tex: SI, not currently placed (side output)
+  # dataclass: StackedBarPlotStyle
+  absolute_to_percent_runtime_stacked:
+    save:
+      figsize: [3.33, 2.13]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    group_offset: 0.35
+    bar_width_fraction: 0.8
+    errorbar:
+      ecolor: "#444444"
+      zorder: 100
+    top_margin: 0.35
+    legend:
+      loc: "upper left"
+      nrows: 2
+    x_label: "Number of molecules added"
+    y_label: "Runtime (s)"
+
+  # -> analysis/absolute_to_percent_{fastextend}_{properties}_memory_plot_{DATASET}.png
+  #    main.tex: SI, not currently placed (side output)
+  # dataclass: GroupedBarPlotStyle
+  absolute_to_percent_memory_grouped:
+    save:
+      figsize: [3.33, 2.13]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    barplot:
+      gap: 0.1
+      linewidth: 0.0
+      errorbar: sd
+      err_kws:
+        zorder: 100
+    legend:
+      loc: "upper left"
+    x_label: "Number of molecules added"
+    y_label: "Peak memory usage (GB)"
+
+  # -> analysis/absolute_to_percent_{fastextend}_{properties}_abs_runtime_plot.png
+  #    main.tex: full-width figure (Figure ~absolute runtime comparison)
+  # dataclass: PanelGridPlotStyle
+  absolute_to_percent_abs_runtime_grid:
+    save:
+      # No single figsize: width is fixed, height = panel_height_in * n_panels
+      # + legend_height_in, so each panel keeps the same physical size.
+      plot_width_in: 6.93
+      panel_height_in: 1.10
+      legend_height_in: 0.61
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    legend:
+      loc: "lower center"
+      frameon: false
+    stripplot:            # used when plot_type: strip
+      # The default marker "|" is a short vertical line centred on each value:
+      # size becomes its length, linewidth its thickness, and edgecolor must be
+      # "face" or the lines render invisibly. Other markers (e.g. "o") use the
+      # usual semantics. jitter: 0 -> every point sits exactly on the middle of
+      # its row.
+      marker: "|"
+      jitter: 0
+      size: 6.0
+      alpha: 0.7
+      edgecolor: face
+      linewidth: 1.2
+    boxplot:              # used when plot_type: box
+      gap: 0.1
+      linewidth: 1.0
+      fliersize: 2.5
+    feasibility_line:     # ax.axvline marking the runtime feasibility threshold
+      x: 30.0
+      linestyle: "--"
+      color: "#808080"
+    panel_title_size: 8.0
+    minor_grid_alpha: 0.4
+    panel_vspace: 0.45
+    plot_type: strip
+    x_label: "Runtime (s)"
+    y_label: "Dataset"
+
+  # ==========================================================================
+  # ratio_percent_to_percent_exp.py
+  # ==========================================================================
+
+  # -> analysis/ratio_percent_to_percent_{fastextend}_{properties}_runtime_plot.png
+  #    main.tex: full-width figure
+  # dataclass: RatioPercentToPercentRatioPlotStyle
+  ratio_percent_to_percent_runtime_ratio:
+    save:
+      figsize: [3.33, 2.45]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    lineplot:
+      linewidth: 1.0
+      errorbar_linewidth: 1.0
+      marker: "o"
+      markersize: 2.5
+      markeredgewidth: 0.0
+      err_style: bars
+      errorbar: sd
+    reference_line:
+      color: "#666666"
+      linestyle: "--"
+      linewidth: 1.0
+      zorder: 200
+      label: "extension = full"
+    legend:
+      loc: "upper center"
+      ncols: 3
+      frameon: false
+      row_height: 0.05
+      buffer: 0.02
+      max_rows: 3
+    x_lower_limit: -5.0
+    x_upper_limit: 105.0
+    y_lower_limit: 0.0
+    y_upper_limit: 19.0
+    y_tick_format: "{:.1f}"
+    x_label: "Ratio of molecules added (%)"
+    y_label: "Speed-up"
+
+  # -> analysis/ratio_percent_to_percent_{fastextend}_{properties}_memory_plot.png
+  #    main.tex: full-width figure
+  # dataclass: RatioPercentToPercentRatioPlotStyle
+  ratio_percent_to_percent_memory_ratio:
+    save:
+      figsize: [3.33, 2.45]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    lineplot:
+      linewidth: 1.0
+      errorbar_linewidth: 1.0
+      marker: "o"
+      markersize: 2.5
+      markeredgewidth: 0.0
+      err_style: bars
+      errorbar: sd
+    reference_line:
+      color: "#666666"
+      linestyle: "--"
+      linewidth: 1.0
+      zorder: 200
+      label: "extension = full"
+    legend:
+      loc: "upper center"
+      ncols: 3
+      frameon: false
+      row_height: 0.05
+      buffer: 0.02
+      max_rows: 3
+    x_lower_limit: -5.0
+    x_upper_limit: 105.0
+    y_lower_limit: 0.0
+    y_upper_limit: 12.0
+    y_tick_format: "{:.1f}"
+    x_label: "Ratio of molecules added (%)"
+    y_label: "Peak memory\nusage ratio"
+
+  # -> analysis/ratio_percent_to_percent_{fastextend}_{properties}_runtime_plot_{DATASET}.png
+  #    main.tex: SI, not currently placed (side output)
+  # dataclass: StackedBarPlotStyle
+  ratio_percent_to_percent_runtime_stacked:
+    save:
+      figsize: [3.33, 2.13]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    group_offset: 0.35
+    bar_width_fraction: 0.8
+    errorbar:
+      ecolor: "#444444"
+      zorder: 100
+    top_margin: 0.35
+    legend:
+      loc: "upper left"
+      nrows: 2
+    x_label: "Ratio of molecules added (%)"
+    y_label: "Runtime (s)"
+
+  # -> analysis/ratio_percent_to_percent_{fastextend}_{properties}_memory_plot_{DATASET}.png
+  #    main.tex: SI, not currently placed (side output)
+  # dataclass: GroupedBarPlotStyle
+  ratio_percent_to_percent_memory_grouped:
+    save:
+      figsize: [3.33, 2.13]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    barplot:
+      gap: 0.1
+      linewidth: 0.0
+      errorbar: sd
+      err_kws:
+        zorder: 100
+    legend:
+      loc: "upper left"
+    x_label: "Ratio of molecules added (%)"
+    y_label: "Peak memory usage (GB)"
+
+  # ==========================================================================
+  # fastextend_comparison.py
+  #
+  # Cross-fast-extend comparison figures placed in main.tex SI section
+  # "Influence of the fast-extend option". These plot the RELATIVE improvement
+  # in speed-up from enabling fast-extend, so unlike the ratio plots above they
+  # have no y=1 reference line (their baseline is 0%, drawn as an ordinary tick).
+  # The two ratio sections are intentional duplicates (identical style, only the
+  # source data differs), kept separate so each figure's appearance reads from
+  # its own section per this file's no-inheritance convention.
+  # ==========================================================================
+
+  # -> analysis/ratio_percent_to_percent_noproperties_fastextendcompare.png
+  #    main.tex: 0.48\textwidth subfigure (fig:fast_extend_comparison a)
+  # Mirrors ratio_percent_to_percent_runtime_ratio (no reference_line).
+  fastextend_comparison_ratio_noproperties:
+    save:
+      figsize: [3.33, 2.45]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    lineplot:
+      linewidth: 1.0
+      errorbar_linewidth: 1.0
+      marker: "o"
+      markersize: 2.5
+      markeredgewidth: 0.0
+      err_style: bars
+      errorbar: sd
+    legend:
+      loc: "upper center"
+      ncols: 3
+      frameon: false
+      row_height: 0.05
+      buffer: 0.02
+      max_rows: 3
+    x_lower_limit: -5.0
+    x_upper_limit: 105.0
+    y_lower_limit: -10.0
+    y_upper_limit: 200.0
+    x_tick_format: "{:.0f}"
+    y_tick_format: "{:.1f}"
+    x_label: "Ratio of molecules added (%)"
+    y_label: "Relative improvement\nin speed-up (%)"
+
+  # -> analysis/ratio_percent_to_percent_withproperties_fastextendcompare.png
+  #    main.tex: 0.48\textwidth subfigure (fig:fast_extend_comparison b)
+  # Mirrors ratio_percent_to_percent_runtime_ratio (no reference_line).
+  fastextend_comparison_ratio_withproperties:
+    save:
+      figsize: [3.33, 2.45]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    lineplot:
+      linewidth: 1.0
+      errorbar_linewidth: 1.0
+      marker: "o"
+      markersize: 2.5
+      markeredgewidth: 0.0
+      err_style: bars
+      errorbar: sd
+    legend:
+      loc: "upper center"
+      ncols: 3
+      frameon: false
+      row_height: 0.05
+      buffer: 0.02
+      max_rows: 3
+    x_lower_limit: -5.0
+    x_upper_limit: 105.0
+    y_lower_limit: -10.0
+    y_upper_limit: 200.0
+    x_tick_format: "{:.0f}"
+    y_tick_format: "{:.1f}"
+    x_label: "Ratio of molecules added (%)"
+    y_label: "Relative improvement\nin speed-up (%)"
+
+  # -> analysis/varying_dataset_size_fastextendcompare.png
+  #    main.tex: 0.48\textwidth subfigure (fig:fast_extend_comparison c)
+  # Mirrors varying_dataset_size_runtime_ratio (no reference_line); x-axis starts
+  # at 0 and extends x_upper_margin_factor past the largest base-set size.
+  fastextend_comparison_varying_dataset:
+    save:
+      figsize: [3.33, 2.45]
+      dpi: 450
+      format: png
+    seaborn_style: whitegrid
+    font:
+      axes_label: 8
+      tick_label: 6
+      legend: 6
+    lineplot:
+      linewidth: 1.0
+      errorbar_linewidth: 1.0
+      marker: "o"
+      markersize: 2.5
+      markeredgewidth: 0.0
+      err_style: bars
+      errorbar: sd
+    legend:
+      loc: "upper center"
+      ncols: 4
+      frameon: false
+      row_height: 0.05
+      buffer: 0.02
+      max_rows: 3
+    y_lower_limit: -20.0
+    y_upper_limit: 100.0
+    x_upper_margin_factor: 1.025
+    x_tick_format: "{:.0f}"
+    y_tick_format: "{:.1f}"
+    x_label: "Base-set size"
+    y_label: "Relative improvement\nin speed-up (%)"

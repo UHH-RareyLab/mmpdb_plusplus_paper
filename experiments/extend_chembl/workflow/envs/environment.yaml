@@ -1,0 +1,13 @@
+name: extend_chembl
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  # Conda-managed packages
+  - python=3.12
+  - pip
+  - pandas
+  - pip:
+    - rdkit==2025.9.6  # pin: RDKit 2026.03.x regressed MolFragmentToSmiles (Canon.cpp), breaks `mmpdb index`
+    - git+https://github.com/UHH-RareyLab/mmpdb_plusplus@be87a746a59ec7c6b9b87e2449d787ed0a5357e1
+    - -e <REPO_ROOT>

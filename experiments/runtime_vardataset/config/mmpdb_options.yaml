@@ -1,0 +1,45 @@
+# mmpdb fragment and index options per named MMP parameter set, applied by
+# scripts/runtime_measurements/runtime+memory_per_dataset_ratio_count_percent.py.
+# The set is selected by `mmp_parameters` in config.yaml / config_bajorath_cliff.yaml.
+#
+# Keys are mmpdb CLI flags without the leading "--". `true` passes a bare flag,
+# `false` omits it, numbers and strings are passed as `--flag value`. Flags the
+# benchmark script sets itself (-o, -j, --delimiter, --cache, --memory,
+# --properties, --extend, --fast-extend, --fragment-database, --mmpa-database) are
+# rejected.
+#
+# `fragment` options go to every uncached `mmpdb fragment` call. The cached
+# fragmentation gets none, because mmpdb refuses to combine fragmentation options
+# with --cache; it inherits them from the fragdb it caches against.
+# `index` options go to every `mmpdb index` call: full, large and extend.
+#
+# This file is a Snakemake input of the benchmark rules, so ANY edit to it
+# (including comments) reruns every benchmark job.
+
+mmp_parameter_sets:
+
+  # Every mmpdb option left at its own default.
+  mmpdb-default:
+    fragment: {}
+    index: {}
+
+  # Structural criteria for MMPs in the MMP-cliff study of Hu et al.
+  # (J. Chem. Inf. Model. 2012, 52, 1138-1145). Its potency criteria select cliffs
+  # from finished MMPs and have no `mmpdb index` equivalent, so they are not
+  # represented here.
+  bajorath-cliff:
+    fragment:
+      # The study names no limits on molecule size, so the two mmpdb defaults that
+      # drop whole molecules before they can form any pair are lifted
+      # (defaults: 100 heavy atoms, 10 rotatable bonds).
+      max-heavies: "none"
+      max-rotatable-bonds: "none"
+    index:
+      # Exchanged fragments differ by at most 8 heavy atoms.
+      max-heavies-transf: 8
+      # Each exchanged fragment has at most 13 heavy atoms
+      max-variable-heavies: 13
+      # Constant part at least twice the size of the exchanged fragment
+      max-variable-ratio: 0.3334
+      # Only the smallest transformation per compound pair.
+      smallest-transformation-only: true

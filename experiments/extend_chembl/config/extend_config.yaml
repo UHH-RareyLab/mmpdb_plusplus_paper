@@ -1,0 +1,47 @@
+# Configuration for extending ChEMBL MMPDB with new compounds
+
+# Working directory where all outputs will be created
+workdir: <WORK_ROOT>/chembl34_extend
+
+# Results directory where final outputs will be copied
+results_base: <REPO_ROOT>/experiments/extend_chembl/results
+
+# Path to ChEMBL35 results for comparison (used by index comparison rule)
+chembl35_results_path: <REPO_ROOT>/experiments/calculate_chembl/results/chembl35_f9837361
+
+# Conda environment file
+conda_env: envs/environment.yaml
+
+# Path to existing MMPDB files to extend
+chembl_base_path: <REPO_ROOT>/experiments/calculate_chembl/results/chembl34_f9837361
+
+# Path to new SMILES file containing compounds to add
+new_smiles_path: <REPO_ROOT>/data/raw/awale_playbook_chembl/chembldbs/chembl35_not_in_34_smiles.smi.gz
+
+# Paths to SMILES files for filtering
+# Molecules in chembl34_smiles_path but not in chembl35_smiles_path will be filtered from fragdbs
+chembl34_smiles_path: <REPO_ROOT>/data/raw/awale_playbook_chembl/chembldbs/chembl34-sanitized-20251022.smi.gz
+chembl35_smiles_path: <REPO_ROOT>/data/raw/awale_playbook_chembl/chembldbs/chembl-sanitized-20250916.smi.gz
+
+# Radii to process
+radii: [0, 1, 2, 3]
+
+# Fragmentation parameters
+fragmentation:
+  min_heavies_per_const_frag: 3
+
+# Constants calculation parameters
+frag_constants:
+  min_count: 2
+  max_count: 1000
+  min_heavies_per_const_frag: 3
+  min_heavies_total_const_frag: 10
+
+# Index/Extension parameters
+index:
+  max_variable_heavies: 15
+  max_heavies_transf: 6
+
+# Paths to constants files for classify_constant_differences rule
+chembl34_constants_path: <REPO_ROOT>/experiments/calculate_chembl/results/chembl34_f9837361/constants.tsv.gz
+chembl35_constants_path: <REPO_ROOT>/experiments/calculate_chembl/results/chembl35_f9837361/constants.tsv.gz

@@ -1,0 +1,74 @@
+# Configuration for MMPA Database Complexity Analysis Workflow
+
+# General settings
+conda_env: "envs/environment.yaml"
+work_dir: "<WORK_ROOT>/dataset_complexity_analysis"  # Working directory for intermediate files (preprocessed, fragdb, mmpdb, logs, benchmarks)
+results_base: "<REPO_ROOT>/experiments/dataset_complexity_analysis/results"  # Final output directory for complexity analysis results only
+delimiter: "tab"
+
+# Dataset preprocessing settings
+raw_datasets_folder: "<REPO_ROOT>/data/raw/datasets_for_paper_runtime_evals"
+drop_missing_properties: true  # When true, rows with a missing value in the properties column are dropped during preprocessing
+
+# Dataset definitions
+# sep: separator used in the raw file (default: ",")
+#      use "," for comma, "\t" for tab, ";" for semicolon, etc.
+# properties_col: (optional) column name whose values are written as a third
+#                 output column labelled "Property"
+datasets:
+  asap:
+    filename: "ASAP_AntiviralPotency_pIC50.csv"
+    smiles_col: "CXSMILES"
+    id_col: "Molecule Name"
+    properties_col: "pIC50 (MERS-CoV Mpro)"
+    sep: ","
+
+  hergCentral:
+    filename: "Du_hERGCentral_binInhib.csv"
+    smiles_col: "Drug"
+    id_col: "Drug_ID"
+    sep: ","
+    sample_size: 50000  # Random sample size for large dataset
+
+  fang:
+    filename: "Fang_Biogen_HLM_MDR1MDCK_Solu_RLM_hPPB_rPPB.csv"
+    smiles_col: "SMILES"
+    id_col: "Internal ID"
+    properties_col: "LOG HLM_CLint (mL/min/kg)"
+    sep: ","
+
+  karim:
+    filename: "Karim_hERG_binInhib.csv"
+    smiles_col: "Drug"
+    id_col: "Drug_ID"
+    sep: ","
+
+  tosstorff:
+    filename: "Tosstorff_Roche_pIC50_PDE10A.csv"
+    smiles_col: "SMILES"
+    id_col: "compound_id"
+    properties_col: "pic50"
+    sep: ","
+
+  wenlock:
+    filename: "Wenlock_AstraZeneca_logD.csv"
+    smiles_col: "smiles"
+    id_col: "CMPD_CHEMBLID"
+    properties_col: "exp"
+    sep: ","
+
+  zhu:
+    filename: "Zhu_Tox21_LD50.csv"
+    smiles_col: "Drug"
+    id_col: "Drug_ID"
+    properties_col: "Y"
+    sep: ","
+
+# Fragmentation parameters
+fragmentation:
+  # Minimum number of heavy atoms in constant fragments
+  num_jobs: 4
+
+# Analysis options
+# Set to true to save detailed per-molecule pair counts
+detailed_output: false

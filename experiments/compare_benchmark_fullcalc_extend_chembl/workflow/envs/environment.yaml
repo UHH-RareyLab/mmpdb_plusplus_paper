@@ -1,0 +1,13 @@
+name: compare_benchmark_resources
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  # Conda-managed packages
+  - python=3.12
+  - pip
+  - pandas=2.3.3
+  - seaborn=0.13.2
+  - pyyaml
+  - pip:
+    - -e <REPO_ROOT>

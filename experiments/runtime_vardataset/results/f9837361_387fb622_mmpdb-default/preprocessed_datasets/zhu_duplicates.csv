@@ -1,0 +1,16 @@
+SMILES	ID	Property
+CCCCC(CC)COP(=O)(Cl)OCC(CC)CCCC	Not Available	2.055
+CCOP(=S)(OCC)Oc1cc(C)n(CC)c(=O)c1	Not Available	1.635
+CNC(=O)Nc1nnc(C(C)(C)C)s1	Not Available	2.03
+N#Cc1ccc(F)cc1C#N	Not Available	4.019
+CN(C)C(=O)ON=C(C#N)c1ccccc1	Not Available	3.848
+CCOP(=O)(OCC)Oc1cc(C)oc(=O)c1	Not Available	4.895
+CCN(CC(=O)OCC(F)(F)F)c1cccc(C)c1	Not Available	2.161
+CON=Cc1ccc(OCC(O)(Cn2cncn2)C(C)(C)C)cc1	Not Available	2.557
+CNC(=O)c1cnn(C(C)(C)C)c1C#N	Not Available	2.721
+CCCCCCOc1ccc(NNC=O)cc1	Not Available	2.518
+CC(C)(C)c1cc([N+](=O)[O-])cc([N+](=O)[O-])c1Nc1ccc([N+](=O)[O-])cc1[N+](=O)[O-]	Not Available	5.307
+CS(=O)(=O)N(Cc1cccnc1)c1ccc(F)cc1F	Not Available	2.448
+N#CC(N=Nc1ccc(C(F)(F)F)cc1)=NNc1ccc(C(F)(F)F)cc1	Not Available	2.798
+c1ccc(-c2ccc(CCOc3ncnc4ccccc34)cc2)cc1	Not Available	2.4530000000000003
+COc1c(OCc2ccc(-c3ccccc3-c3nnn[nH]3)cc2)cc(C)nc1C	Not Available	2.287

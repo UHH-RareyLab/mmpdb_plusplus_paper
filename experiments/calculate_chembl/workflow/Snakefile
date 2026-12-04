@@ -1,0 +1,53 @@
+"""
+Snakemake workflow for ChEMBL MMPDB calculation
+Based on the scripts in scripts/legacy/mmpdb_iter_runtime_experiments/chembl_extension_use_case/
+"""
+
+import pathlib
+import sys
+
+from mmpdb_iterative_experiments.utils.snakefile_helpers import parse_mmpdb_commits
+
+# Configuration is passed via --configfile option in the bash scripts
+
+# Set working directory for outputs - use work_dir from config
+workdir: config["work_dir"]
+
+# Derive results_folder from results_base + db name + mmpdb commit
+_env_yaml = workflow.source_path(config["conda_env"])
+_commit = parse_mmpdb_commits(_env_yaml, expected_num_commits=1)[0]
+config["results_folder"] = str(pathlib.Path(config["results_base"]) / f"{config['db']}_{_commit}")
+print(f"results_folder: {config['results_folder']}  (db={config['db']}, mmpdb@{_commit})", file=sys.stderr)
+
+config.update({
+    "conda_env": _env_yaml
+})
+module experiments_module:
+    snakefile: "rules/indexing.smk"
+    config: config
+module merging_module:
+    snakefile: "rules/merging.smk"
+    config: config
+module fragmentation_module:
+    snakefile: "rules/fragmentation.smk"
+    config: config
+module analysis_module:
+    snakefile: "rules/analysis.smk"
+    config: config
+
+rule all:
+    input:
+        overview_table=pathlib.Path(config["results_folder"]) / "overview_table.csv",
+        all_radii_summary=pathlib.Path(config["results_folder"]) / "all_radii_summary.csv",
+        separate_radii_summary=pathlib.Path(config["results_folder"]) / "separate_radii_summary.csv",
+        # Copied results
+        radius_dbs=expand(pathlib.Path(config["results_folder"]) / "radius-{radius}.mmpdb", radius=config["radii"]),
+        all_radii_db=pathlib.Path(config["results_folder"]) / "all_radii.mmpdb",
+        constants=pathlib.Path(config["results_folder"]) / "constants.tsv.gz",
+        fragdbs_marker=pathlib.Path(config["results_folder"]) / "fragdbs" / ".copy_complete",
+        fragpartitions_marker=pathlib.Path(config["results_folder"]) / "fragdb-partitions" / ".copy_complete"
+
+use rule * from experiments_module
+use rule * from merging_module
+use rule * from fragmentation_module
+use rule * from analysis_module

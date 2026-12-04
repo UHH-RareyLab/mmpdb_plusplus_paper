@@ -1,0 +1,37 @@
+"""
+Snakemake workflow for comparing calculate_chembl and extend_chembl benchmark results
+
+This workflow groups the benchmarked workflow steps of a full ChEMBL
+calculation and a ChEMBL extension into comparable calculation-stage
+categories, then plots wallclock runtime and peak memory usage side by side.
+"""
+
+import pathlib
+import sys
+
+# Configuration is passed via --configfile option in the bash script
+
+# Name the output folder after the two compared result folders, which carry the
+# commit chain of their respective experiments
+_full_name = pathlib.Path(config["full_overview_table"]).parent.name
+_extend_name = pathlib.Path(config["extend_overview_table"]).parent.name
+_workdir = pathlib.Path(config["workdir_base"]) / f"{_full_name}_vs_{_extend_name}"
+print(f"workdir: {_workdir}", file=sys.stderr)
+
+# Set working directory for outputs
+workdir: str(_workdir)
+
+config.update({
+    "conda_env": workflow.source_path(config["conda_env"])
+})
+
+include: "rules/benchmark_comparison.smk"
+
+rule all:
+    input:
+        "chembl_runtime_compare_wallclock.png",
+        "chembl_runtime_compare_max_rss.png",
+        "chembl_fullcalc_step_counts_summary.csv",
+        "chembl_extcalc_step_counts_summary.csv",
+        "chembl_calc_step_aggregates.csv",
+        "chembl_benchmark_comparison_summary.csv"

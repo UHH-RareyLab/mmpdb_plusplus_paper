@@ -1,0 +1,73 @@
+"""
+Snakemake workflow for MMPA database complexity analysis
+
+This workflow consists of four main steps:
+1. Preprocessing: Validate and clean SMILES data
+2. Fragmentation: Create fragment database from preprocessed SMILES file
+3. Indexing: Create MMPA database from fragment database
+4. Analysis: Analyze the complexity and connectivity of the MMPA database
+
+Configuration is specified in config/config.yaml
+Supports analyzing multiple datasets in parallel
+"""
+
+import pathlib
+import sys
+
+from mmpdb_iterative_experiments.utils.snakefile_helpers import parse_mmpdb_commits
+
+# Set working directory for intermediate outputs
+workdir: config["work_dir"]
+
+# Derive results_folder from results_base + mmpdb commit
+_env_yaml = workflow.source_path(config["conda_env"])
+_commit = parse_mmpdb_commits(_env_yaml, expected_num_commits=1)[0]
+config["results_folder"] = str(pathlib.Path(config["results_base"]) / _commit)
+print(f"results_folder: {config['results_folder']}  (mmpdb@{_commit})", file=sys.stderr)
+
+# Update conda environment path
+config.update({
+    "conda_env": _env_yaml
+})
+
+
+# Import preprocessing module from runtime_vardataset (DRY principle)
+module preprocessing_module:
+    snakefile: "../../runtime_vardataset/workflow/rules/preprocessing.smk"
+    config: config
+
+# Import sampling module
+module sampling_module:
+    snakefile: "rules/sampling.smk"
+    config: config
+
+# Import local rule modules
+module fragmentation_module:
+    snakefile: "rules/fragmentation.smk"
+    config: config
+
+module indexing_module:
+    snakefile: "rules/indexing.smk"
+    config: config
+
+module analysis_module:
+    snakefile: "rules/analysis.smk"
+    config: config
+
+
+# Define output files for all datasets
+rule all:
+    input:
+        expand(
+            "{results_folder}/{dataset}_complexity_summary.csv",
+            results_folder=config["results_folder"],
+            dataset=config["datasets"].keys()
+        )
+
+
+# Use all rules from modules
+use rule * from preprocessing_module
+use rule * from sampling_module
+use rule * from fragmentation_module
+use rule * from indexing_module
+use rule * from analysis_module

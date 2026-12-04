@@ -1,0 +1,14 @@
+name: calculate_chembl
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  # Conda-managed packages
+  - python=3.12
+  - pip
+  - pyyaml
+  - pandas
+  - pip:
+    - rdkit==2025.9.6  # pin: RDKit 2026.03.x regressed MolFragmentToSmiles (Canon.cpp), breaks `mmpdb index`
+    - git+https://github.com/UHH-RareyLab/mmpdb_plusplus@f98373614446cbee24a7963517e3e86b82b03b92
+    - -e <REPO_ROOT>

@@ -1,0 +1,13 @@
+# Configuration for the benchmark comparison workflow
+# Compares calculate_chembl (full ChEMBL35 calculation) against
+# extend_chembl (ChEMBL34 -> ChEMBL35 extension) resource usage.
+
+# Base directory; outputs go to <base>/<full folder name>_vs_<extend folder name>
+workdir_base: <REPO_ROOT>/experiments/compare_benchmark_fullcalc_extend_chembl/results
+
+# Conda environment file
+conda_env: envs/environment.yaml
+
+# overview_table.csv from each source workflow
+full_overview_table: <REPO_ROOT>/experiments/calculate_chembl/results/chembl35_f9837361/overview_table.csv
+extend_overview_table: <REPO_ROOT>/experiments/extend_chembl/results/be87a746_from_chembl34_f9837361_ref_chembl35_f9837361/overview_table.csv

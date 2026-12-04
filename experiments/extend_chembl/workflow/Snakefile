@@ -1,0 +1,71 @@
+"""
+Snakemake workflow for extending ChEMBL MMPDB with new compounds
+Based on the scripts in scripts/legacy/mmpdb_iter_runtime_experiments/chembl_extension_use_case/
+"""
+
+import pathlib
+import sys
+
+from mmpdb_iterative_experiments.utils.snakefile_helpers import parse_mmpdb_commits
+
+# Configuration is passed via --configfile option in the bash scripts
+
+# Set working directory for outputs - use workdir from config
+workdir: config["workdir"]
+
+# Derive results_folder from results_base + mmpdb commit + the folder names of the base
+# results being extended and the reference compared against (each carries the commit
+# that built it)
+_env_yaml = workflow.source_path(config["conda_env"])
+_commit = parse_mmpdb_commits(_env_yaml, expected_num_commits=1)[0]
+_base_name = pathlib.Path(config["chembl_base_path"]).name
+_ref_name = pathlib.Path(config["chembl35_results_path"]).name
+config["results_folder"] = str(pathlib.Path(config["results_base"]) / f"{_commit}_from_{_base_name}_ref_{_ref_name}")
+print(f"results_folder: {config['results_folder']}  (mmpdb@{_commit}, base={_base_name}, ref={_ref_name})", file=sys.stderr)
+
+config.update({
+    "conda_env": _env_yaml
+})
+
+module preparation_module:
+    snakefile: "rules/preparation.smk"
+    config: config
+module fragmentation_module:
+    snakefile: "rules/fragmentation.smk"
+    config: config
+module extension_module:
+    snakefile: "rules/extension.smk"
+    config: config
+module analysis_module:
+    snakefile: "rules/analysis.smk"
+    config: config
+module comparison_module:
+    snakefile: "rules/index_comparison.smk"
+    config: config
+
+rule all:
+    input:
+        overview_table=pathlib.Path(config["results_folder"]) / "overview_table.csv",
+        extension_summary=pathlib.Path(config["results_folder"]) / "extension_summary.csv",
+        radius_dbs=expand(pathlib.Path(config["results_folder"]) / "radius-{radius}.mmpdb", radius=config["radii"]),
+        constants_used=pathlib.Path(config["results_folder"]) / "constants_used.tsv.gz",
+        merged_fragdb=pathlib.Path(config["results_folder"]) / "merged.fragdb",
+        filtered_merged_fragdb=pathlib.Path(config["results_folder"]) / "filtered_merged.fragdb",
+        filtered_merged_constants_limited_fragdb=pathlib.Path(config["results_folder"]) / "final_fragdbs" / "filtered_merged_constants_limited.fragdb",
+        limit_small_fragdb=pathlib.Path(config["results_folder"]) / "final_fragdbs" / "mols_to_add_constants_limited.fragdb",
+        comparison_results=expand(pathlib.Path(config["results_folder"]) / "comparison_with_chembl35" / "radius-{radius}__indexdb_comparison_with_smiles.txt", radius=config["radii"]),
+        different_molecules=expand(pathlib.Path(config["results_folder"]) / "comparison_with_chembl35" / "radius-{radius}__different_molecules.smi", radius=config["radii"]),
+        constant_classification_reports=expand(
+            pathlib.Path(config["results_folder"]) / "constant_difference_classification" / "radius-{radius}__classification.txt",
+            radius=config["radii"]
+        ),
+        unexplained_constants_tsvs=expand(
+            pathlib.Path(config["results_folder"]) / "unexplained_constants" / "radius-{radius}__unexplained.tsv",
+            radius=config["radii"]
+        )
+
+use rule * from preparation_module
+use rule * from fragmentation_module
+use rule * from extension_module
+use rule * from analysis_module
+use rule * from comparison_module

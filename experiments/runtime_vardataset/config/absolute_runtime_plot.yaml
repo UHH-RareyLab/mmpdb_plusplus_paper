@@ -1,0 +1,22 @@
+# Presentation configuration for the absolute runtime comparison figure of the
+# absolute_to_percent experiment (one stacked panel per molecules-added level,
+# sharing an x-axis and a single bottom legend).
+
+# Molecules-added levels to plot, one panel each. Mirrors the mol_counts of
+# experiment_absolute_to_percent in config.yaml.
+mols_added_values: [1, 4, 16, 64]
+
+# Log-scale the shared x-axis. A log axis spreads the wide runtime range out and,
+# together with the fine 2/3/5 minor ticks and grid, makes precise runtimes legible.
+log_x: true
+
+# Per-combination x-axis bounds (runtime seconds) for the absolute runtime figure.
+# Keyed by "<fastextend>_<properties>" to mirror the analysis output filenames, so
+# each combination can be scaled independently. Each value is a [left, right] pair.
+# All four share the same range so the figures are directly comparable; a log axis
+# needs a positive left bound, so these start at 1 s (below the ~1.25 s minimum).
+x_limits:
+  nofastextend_noproperties: [1.0, 1000.0]
+  nofastextend_withproperties: [1.0, 1000.0]
+  withfastextend_noproperties: [1.0, 1000.0]
+  withfastextend_withproperties: [1.0, 1000.0]

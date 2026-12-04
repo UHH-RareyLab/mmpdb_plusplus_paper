@@ -1,0 +1,20 @@
+name: runtime_vardataset
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  # Conda-managed packages
+  - python=3.12
+  - pip
+  - pip:
+    - rdkit==2025.9.6  # pin: RDKit 2026.03.x regressed MolFragmentToSmiles (Canon.cpp), breaks `mmpdb index`
+    # Two mmpdb versions from mmpdb_iterative at two commits, coexisting in this env
+    # (different dist names — `mmpdb` vs `mmpdb-plusplus` — so no collision):
+    #   - baseline (the non-extend `mmpdb` binary): upstream Release 3.1.6 state.
+    #   - extension (the `mmpdb_plusplus` binary): the post-rename plusplus state.
+    # Baseline listed first so the experiments package resolves `mmpdb` to it, not PyPI.
+    - git+https://github.com/UHH-RareyLab/mmpdb_plusplus@f98373614446cbee24a7963517e3e86b82b03b92
+    - git+https://github.com/UHH-RareyLab/mmpdb_plusplus@387fb6224b6c24546faee4a5e8fe5055599fa97f
+    - -e <REPO_ROOT>
+  - pandas=2.3.3
+  - seaborn=0.13.2

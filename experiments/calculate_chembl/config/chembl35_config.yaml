@@ -1,0 +1,24 @@
+db: chembl35
+work_dir: <WORK_ROOT>/chembl35
+n_smi_splits: 250
+num_tasks: 48
+smiles_path: <REPO_ROOT>/data/raw/awale_playbook_chembl/chembldbs/chembl-sanitized-20250916.smi.gz
+results_base: <REPO_ROOT>/experiments/calculate_chembl/results
+conda_env: envs/environment.yaml
+radii: [0, 1, 2, 3]
+
+fragmentation:
+  min_heavies_per_const_frag: 3
+
+frag_constants:
+  min_count: 2
+  max_count: 1000
+  min_heavies_per_const_frag: 3
+  min_heavies_total_const_frag: 10
+
+frag_partition:
+  max_weight: 10000000
+
+index:
+  max_variable_heavies: 15
+  max_heavies_transf: 6
